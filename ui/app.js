@@ -312,8 +312,8 @@ function renderStatus() {
   chip.className = `status ${waiting ? "waiting" : s}`;
   $("mascot").className = `mascot ${waiting || s === "countdown" ? "ready" : s === "playing" ? "play" : "sleep"}`;
   const active = s === "playing" || s === "countdown";
-  $("playIcon").hidden = active;
-  $("pauseIcon").hidden = !active;
+  $("playIcon").toggleAttribute("hidden", active);
+  $("pauseIcon").toggleAttribute("hidden", !active);
   if (s !== "countdown") $("countdown-overlay").hidden = true;
 
   const target = $("targetLabel");
