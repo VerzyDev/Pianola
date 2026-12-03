@@ -4,6 +4,8 @@ Player MIDI automático para o piano do **Heartopia**. Escolha uma música `.mid
 
 Feito em Rust + Tauri: leve (~9 MB), rápido e com timing preciso.
 
+![Pianola tocando no Heartopia](docs/principal.png)
+
 > ⚠️ Projeto independente e não oficial. Não tem nenhuma ligação com o Heartopia ou com os desenvolvedores dele. Use por sua conta e risco (veja [Aviso](#%EF%B8%8F-aviso)).
 
 ## ✨ Recursos
@@ -71,6 +73,8 @@ Pelos atalhos a música começa na hora, sem contagem.
 Com **"Só tocar com o jogo em foco"** ligado (padrão), o Pianola toca na janela que estava em foco quando a música começou. Se você trocar de janela, ele pausa sozinho e continua do mesmo ponto quando você voltar para o jogo.
 
 ### 5. Escolha o jeito de tocar
+
+![Ajustes do Pianola](docs/ajustes.png)
 
 No card **Jeito de tocar**:
 
