@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Pianola</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <aside class="library">
+      <header class="brand">
+        <div class="logo">♪</div>
+        <div>
+          <h1>Pianola</h1>
+          <span class="chip-tag">Heartopia ♡ 22 teclas</span>
+        </div>
+      </header>
+
+      <button class="btn-add" id="addBtn">
+        <span class="plus">+</span> Adicionar músicas
+      </button>
+      <input type="file" id="fileInput" accept=".mid,.midi" multiple hidden>
+
+      <label class="search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+        <input id="search" placeholder="Buscar música..." spellcheck="false">
+      </label>
+
+      <div class="lib-head">
+        <span>Biblioteca</span>
+        <span class="count" id="libCount">0</span>
+      </div>
+      <ul class="playlist" id="playlist"></ul>
+      <div class="empty" id="emptyLib">
+        <div class="empty-art">🎼</div>
+        <p><b>Sua biblioteca está vazinha</b><br>Arraste arquivos .mid para cá ou use o botão acima.</p>
+      </div>
+    </aside>
+
+    <main>
+      <div class="warn" id="adminWarn" hidden>
+        <span>⚠️</span>
+        <p>O Pianola não está como <b>administrador</b>. Se o Heartopia estiver, o Windows bloqueia as teclas.
+        Feche e abra o Pianola com "Executar como administrador".</p>
+      </div>
+
+      <section class="hero card">
+        <div class="mascot sleep" id="mascot">
+          <svg viewBox="0 0 120 112">
+            <defs>
+              <radialGradient id="ragMask" cx="50%" cy="46%" r="55%">
+                <stop offset="0%" stop-color="#8a6450"/>
+                <stop offset="55%" stop-color="#b48e76" stop-opacity=".85"/>
+                <stop offset="100%" stop-color="#f3e6d6" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <path class="ear" d="M20 44 L28 8 L54 32 Z"/>
+            <path class="ear" d="M100 44 L92 8 L66 32 Z"/>
+            <path class="ear-in" d="M29 36 L32 19 L45 31 Z"/>
+            <path class="ear-in" d="M91 36 L88 19 L75 31 Z"/>
+            <ellipse class="body" cx="60" cy="66" rx="50" ry="42"/>
+            <ellipse class="mask" cx="60" cy="64" rx="38" ry="28"/>
+            <path class="blaze" d="M60 46 Q55 62 50 78 Q60 88 70 78 Q65 62 60 46 Z"/>
+            <ellipse class="muzzle" cx="60" cy="79" rx="14" ry="9"/>
+            <g class="eyes-open">
+              <ellipse class="iris" cx="43" cy="63" rx="6" ry="7"/>
+              <ellipse class="iris" cx="77" cy="63" rx="6" ry="7"/>
+              <ellipse class="pupil" cx="43" cy="64" rx="3" ry="4.2"/>
+              <ellipse class="pupil" cx="77" cy="64" rx="3" ry="4.2"/>
+              <circle class="shine" cx="45" cy="60.5" r="2"/>
+              <circle class="shine" cx="79" cy="60.5" r="2"/>
+            </g>
+            <g class="eyes-closed">
+              <path d="M36 64 Q43 70 50 64"/>
+              <path d="M70 64 Q77 70 84 64"/>
+            </g>
+            <ellipse class="blush" cx="30" cy="78" rx="7" ry="4"/>
+            <ellipse class="blush" cx="90" cy="78" rx="7" ry="4"/>
+            <path class="nose" d="M56.5 72 L63.5 72 L60 76 Z"/>
+            <path class="mouth" d="M53 78 Q56.5 82 60 77 Q63.5 82 67 78"/>
+          </svg>
+          <span class="zzz">z</span>
+          <span class="zzz z2">z</span>
+        </div>
+
+        <div class="hero-main">
+          <div class="hero-top">
+            <div class="title-block">
+              <span class="status" id="statusChip">Dormindo</span>
+              <h2 id="songTitle">Escolha uma música ♪</h2>
+              <span class="target" id="targetLabel" hidden></span>
+            </div>
+            <div class="transport">
+              <button class="round" id="prevBtn" title="Anterior (F8)">
+                <svg viewBox="0 0 24 24"><path d="M7 6v12M18 6l-8 6 8 6z"/></svg>
+              </button>
+              <button class="round big" id="playBtn" title="Tocar / pausar (F9)">
+                <svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5.5v13l11-6.5z"/></svg>
+                <svg viewBox="0 0 24 24" id="pauseIcon" hidden><rect x="7" y="5" width="3.6" height="14" rx="1.6"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.6"/></svg>
+              </button>
+              <button class="round" id="stopBtn" title="Parar (F10)">
+                <svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2.5"/></svg>
+              </button>
+              <button class="round" id="nextBtn" title="Próxima (F11)">
+                <svg viewBox="0 0 24 24"><path d="M17 6v12M6 6l8 6-8 6z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="progress">
+            <span id="posLabel">0:00</span>
+            <div class="bar" id="bar">
+              <div class="fill" id="fill"><span class="thumb"></span></div>
+            </div>
+            <span id="durLabel">0:00</span>
+          </div>
+
+          <div class="hotkeys">
+            <span><kbd>F8</kbd> anterior</span>
+            <span><kbd>F9</kbd> tocar/pausar</span>
+            <span><kbd>F10</kbd> parar</span>
+            <span><kbd>F11</kbd> próxima</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="keyboard card" id="keyboard"></section>
+
+      <section class="grid">
+        <div class="card">
+          <h3><span class="h-icon pink">🌸</span> Jeito de tocar</h3>
+          <div class="segmented" id="touchMode">
+            <button data-value="beginner">🌱 Iniciante</button>
+            <button data-value="pro">🎹 Pro</button>
+            <button data-value="master">✨ Mestre</button>
+            <button data-value="precise" class="wide">⚡ Preciso</button>
+            <button data-value="custom" class="wide">🎛️ Meu jeito</button>
+          </div>
+          <p class="hint" id="touchHint"></p>
+
+          <div class="sliders" id="touchSliders">
+            <label class="slider">
+              <span>Tempo segurando a tecla <b data-out="holdMs"></b></span>
+              <input type="range" data-touch="holdMs" min="20" max="250" step="5">
+            </label>
+            <label class="slider">
+              <span>Variação do aperto <b data-out="holdVariationMs"></b></span>
+              <input type="range" data-touch="holdVariationMs" min="0" max="120" step="5">
+            </label>
+            <label class="slider">
+              <span>Imprecisão do ritmo <b data-out="timingMs"></b></span>
+              <input type="range" data-touch="timingMs" min="0" max="30" step="1">
+            </label>
+            <label class="slider">
+              <span>Dedilhar acordes <b data-out="chordSpreadMs"></b></span>
+              <input type="range" data-touch="chordSpreadMs" min="0" max="60" step="1">
+            </label>
+            <label class="slider">
+              <span>Balanço do andamento <b data-out="driftMs"></b></span>
+              <input type="range" data-touch="driftMs" min="0" max="40" step="1">
+            </label>
+          </div>
+
+          <button class="btn-soft" id="resetTouch">↺ Voltar para o humanizado (Pro)</button>
+        </div>
+
+        <div class="card">
+          <h3><span class="h-icon peach">🎵</span> Música</h3>
+
+          <div class="field">
+            <div class="field-head">
+              <span>Velocidade</span>
+              <b id="speedVal">1.00×</b>
+            </div>
+            <input type="range" id="speed" min="0.25" max="2" step="0.05">
+            <div class="chips" id="speedChips">
+              <button data-value="0.5">0.5×</button>
+              <button data-value="0.75">0.75×</button>
+              <button data-value="1">Normal</button>
+              <button data-value="1.25">1.25×</button>
+              <button data-value="1.5">1.5×</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <span>Tom</span>
+              <div class="stepper">
+                <button id="tDown">−</button>
+                <b id="transposeVal">0</b>
+                <button id="tUp">+</button>
+                <button id="tAuto" class="auto">✨ Auto</button>
+              </div>
+            </div>
+            <div class="meter"><div class="meter-fill" id="fitFill"></div></div>
+            <p class="hint" id="fitLabel">Carregue uma música para ver quantas notas cabem no piano.</p>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <span>Notas por acorde</span>
+            </div>
+            <div class="chips" id="maxChord">
+              <button data-value="0">Todas</button>
+              <button data-value="1">Só melodia</button>
+              <button data-value="2">2</button>
+              <button data-value="3">3</button>
+              <button data-value="4">4</button>
+            </div>
+          </div>
+
+          <label class="switch-row">
+            <span>Semitom ativado no jogo<small>Deixe igual à opção "Ativar semitom" do Heartopia</small></span>
+            <input type="checkbox" id="semitone" class="switch">
+          </label>
+        </div>
+
+        <div class="card">
+          <h3><span class="h-icon mint">🎹</span> Faixas <span class="muted" id="partsCount"></span></h3>
+          <div id="partsList" class="parts"><p class="hint">Escolha uma música para ver os instrumentos dela.</p></div>
+        </div>
+
+        <div class="card">
+          <h3><span class="h-icon lilac">🔁</span> Reprodução</h3>
+          <div class="field">
+            <div class="field-head">
+              <span>Começar a tocar depois de</span>
+              <div class="stepper">
+                <button id="cdDown">−</button>
+                <b id="cdVal">3 s</b>
+                <button id="cdUp">+</button>
+              </div>
+            </div>
+            <input type="range" id="cdRange" min="0" max="30" step="1">
+            <p class="hint">Tempo para você voltar ao jogo depois de apertar o play no app. Pelos atalhos F8 a F11 começa na hora.</p>
+          </div>
+          <div class="field">
+            <div class="field-head"><span>Quando a música acabar</span></div>
+            <div class="chips" id="endMode">
+              <button data-value="stop">Parar</button>
+              <button data-value="repeat">Repetir</button>
+              <button data-value="next">Próxima</button>
+              <button data-value="shuffle">Aleatória</button>
+            </div>
+          </div>
+          <label class="switch-row">
+            <span>Só tocar com o jogo em foco<small>Pausa sozinho se você trocar de janela e continua quando você voltar. Vale a janela que estiver em foco quando a música começar.</small></span>
+            <input type="checkbox" id="focusLock" class="switch">
+          </label>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="overlay" id="dropOverlay" hidden>
+    <div class="drop-box"><div class="drop-art">🎶</div>Solte os arquivos MIDI aqui</div>
+  </div>
+  <div class="overlay countdown" id="countdown-overlay" hidden>
+    <div class="cd-bubble"><span id="countdownNum">3</span></div>
+    <p>Volte para o Heartopia ♡</p>
+  </div>
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
